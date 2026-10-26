@@ -25,7 +25,7 @@ pub fn get_comment_token<'a, S: AsRef<str>>(
         .iter()
         .map(AsRef::as_ref)
         .filter(|token| line.slice(start..).starts_with(token))
-        .max_by_key(|token| token.len())
+        .max_by_key(|token| token.chars().count())
 }
 
 /// Given text, a comment token, and a set of line indices, returns the following:
@@ -484,5 +484,44 @@ mod test {
             super::get_comment_token(text.slice(..), tokens.as_slice(), 0),
             Some("///")
         );
+    }
+
+    #[test]
+    fn test_comment_line_with_emoji_token() {
+        let mut doc = Rope::from("67");
+        let token = Some("❤️");
+
+        let selection = Selection::single(0, doc.len_chars());
+        let transaction = toggle_line_comments(&doc, &selection, token);
+        transaction.apply(&mut doc);
+
+        assert_eq!(doc, "❤️ 67");
+
+        let selection = Selection::single(0, doc.len_chars());
+        let transaction = toggle_line_comments(&doc, &selection, token);
+        transaction.apply(&mut doc);
+
+        assert_eq!(doc, "67");
+    }
+
+    #[test]
+    fn test_comment_block_with_emoji_token() {
+        let mut doc = Rope::from("67\n67\n67");
+        let tokens = [BlockCommentToken {
+            start: String::from("❤️"),
+            end: String::from("❤️"),
+        }];
+
+        let selection = Selection::single(0, doc.len_chars());
+        let transaction = toggle_block_comments(&doc, &selection, &tokens);
+        transaction.apply(&mut doc);
+
+        assert_eq!(doc, "❤️ 67\n67\n67 ❤️");
+
+        let selection = Selection::single(0, doc.len_chars());
+        let transaction = toggle_block_comments(&doc, &selection, &tokens);
+        transaction.apply(&mut doc);
+
+        assert_eq!(doc, "67\n67\n67");
     }
 }
