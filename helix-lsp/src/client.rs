@@ -709,10 +709,6 @@ impl Client {
                         context_support: Some(true),
                         ..Default::default()
                     }),
-                    synchronization: Some(lsp::TextDocumentSyncClientCapabilities {
-                        did_save: Some(true),
-                        ..Default::default()
-                    }),
                     declaration: goto,
                     definition: goto,
                     type_definition: goto,
@@ -806,6 +802,7 @@ impl Client {
                         ..Default::default()
                     }),
                     synchronization: Some(lsp::TextDocumentSyncClientCapabilities {
+                        did_save: Some(true),
                         will_save: Some(true),
                         will_save_wait_until: Some(true),
                         ..Default::default()
